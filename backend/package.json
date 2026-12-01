@@ -1,0 +1,17 @@
+{
+  "name": "laundry-express-hub-backend",
+  "version": "1.0.0",
+  "description": "Backend REST API (Express.js, In-Memory JSON) for Laundry Express Hub - Tugas 11 IaaS",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": ["laundry", "express", "rest-api", "http", "in-memory"],
+  "author": "Kelompok Awan - IF-48-09",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

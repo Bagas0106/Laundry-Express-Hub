@@ -1,0 +1,11 @@
+{
+  "name": "laundry-express-hub-frontend",
+  "version": "1.0.0",
+  "description": "Static HTTP Frontend Server for Laundry Express Hub - Tugas 11 IaaS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Kelompok Awan - IF-48-09",
+  "license": "MIT"
+}

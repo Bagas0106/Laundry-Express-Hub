@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="940" viewBox="0 0 1320 940">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrIndigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338CA"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <style>
+      .title { font: 700 22px 'DejaVu Sans', Arial, sans-serif; fill: #0F172A; }
+      .subtitle { font: 400 13px 'DejaVu Sans', Arial, sans-serif; fill: #475569; }
+      .box-title { font: 700 13.5px 'DejaVu Sans', Arial, sans-serif; fill: #0F172A; }
+      .label-bold { font: 700 11.5px 'DejaVu Sans', Arial, sans-serif; }
+      .label-reg { font: 400 11px 'DejaVu Sans', Arial, sans-serif; fill: #334155; }
+      .tier-title { font: 700 13px 'DejaVu Sans', Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1320" height="940" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="20" y="16" width="1280" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="44" y="46" class="title">Arsitektur Usulan Three-Tier (Soal No. 5) — High Availability &amp; Scalable</text>
+  <text x="44" y="68" class="subtitle">Laundry Express Hub | Multi-AZ (ap-southeast-1a &amp; 1b) • Dual Load Balancer • Auto Scaling • Redundancy • Tanpa Penambahan Storage</text>
+
+  <!-- Client Users (wider box so text fits cleanly) -->
+  <rect x="420" y="102" width="480" height="58" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="660" y="126" text-anchor="middle" class="box-title">Client Users (Pelanggan &amp; Admin — Browser / Mobile)</text>
+  <text x="660" y="146" text-anchor="middle" class="label-reg">Akses Aplikasi Laundry Express Hub via HTTP Protocol</text>
+
+  <line x1="660" y1="160" x2="660" y2="188" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+
+  <!-- AWS VPC Container -->
+  <rect x="24" y="192" width="1272" height="618" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="44" y="216" class="label-bold" fill="#1D4ED8">AWS Cloud — Region: ap-southeast-1 (Singapore / Terdekat Indonesia) | VPC (10.0.0.0/16) | Internet Gateway</text>
+
+  <!-- AZ-a and AZ-b columns background -->
+  <rect x="190" y="232" width="525" height="562" rx="10" fill="#F8FAFC" stroke="#10B981" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="208" y="253" class="label-bold" fill="#047857">Availability Zone A (ap-southeast-1a)</text>
+
+  <rect x="745" y="232" width="525" height="562" rx="10" fill="#F8FAFC" stroke="#10B981" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="763" y="253" class="label-bold" fill="#047857">Availability Zone B (ap-southeast-1b)</text>
+
+  <!-- TIER 1 BANNER & LABEL -->
+  <rect x="40" y="268" width="136" height="190" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="108" y="334" text-anchor="middle" class="tier-title" fill="#1E40AF">TIER 1</text>
+  <text x="108" y="354" text-anchor="middle" class="label-bold" fill="#1E40AF">Presentation</text>
+  <text x="108" y="372" text-anchor="middle" class="label-bold" fill="#1E40AF">(Web Tier)</text>
+  <text x="108" y="398" text-anchor="middle" class="label-reg">Public Subnets</text>
+  <text x="108" y="414" text-anchor="middle" class="label-reg">UI HTML/CSS/JS</text>
+
+  <!-- External ALB spanning AZ-a & AZ-b -->
+  <rect x="400" y="268" width="660" height="46" rx="9" fill="#2563EB"/>
+  <text x="730" y="288" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">
+    Load Balancer 1: External Application Load Balancer (ALB Frontend — Multi-AZ)
+  </text>
+  <text x="730" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#DBEAFE">
+    Health Check + Distribusi Trafik HTTP Merata ke Web Instances di AZ-a &amp; AZ-b
+  </text>
+
+  <!-- Auto Scaling Group 1 Outline (Frontend) -->
+  <rect x="206" y="338" width="1048" height="120" rx="10" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <!-- ASG 1 badge label centered in open space between the two arrow drop lines -->
+  <rect x="485" y="328" width="490" height="20" rx="4" fill="#FFFFFF"/>
+  <text x="730" y="342" text-anchor="middle" class="label-bold" fill="#1D4ED8">Auto Scaling Group 1 (Frontend ASG: Min 2 — Max 6 | Scale-Out CPU &gt; 70%)</text>
+
+  <!-- Orthogonal / clean arrows ALB 1 -> Frontend EC2s (no overlap with ASG label) -->
+  <path d="M 550 314 L 550 326 L 452 326 L 452 372" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <path d="M 910 314 L 910 326 L 1007 326 L 1007 372" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+
+  <!-- Frontend EC2 AZ-a -->
+  <rect x="235" y="376" width="435" height="70" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="452" y="397" text-anchor="middle" class="label-bold" fill="#1E3A8A">Frontend EC2 #1 (Public Subnet 10.0.1.0/24)</text>
+  <text x="452" y="416" text-anchor="middle" class="label-reg">Ubuntu Linux + Static UI Server (:3000) | Root EBS 8 GB</text>
+  <text x="452" y="433" text-anchor="middle" class="label-reg" fill="#047857">Status: Active (Redundant Node A)</text>
+
+  <!-- Frontend EC2 AZ-b -->
+  <rect x="790" y="376" width="435" height="70" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="1007" y="397" text-anchor="middle" class="label-bold" fill="#1E3A8A">Frontend EC2 #2 (Public Subnet 10.0.2.0/24)</text>
+  <text x="1007" y="416" text-anchor="middle" class="label-reg">Ubuntu Linux + Static UI Server (:3000) | Root EBS 8 GB</text>
+  <text x="1007" y="433" text-anchor="middle" class="label-reg" fill="#047857">Status: Active (Redundant Node B)</text>
+
+  <!-- Clean orthogonal arrows Frontend -> Internal ALB -->
+  <path d="M 452 446 L 452 471 L 500 471 L 500 492" fill="none" stroke="#4338CA" stroke-width="2.2" marker-end="url(#arrIndigo)"/>
+  <path d="M 1007 446 L 1007 471 L 960 471 L 960 492" fill="none" stroke="#4338CA" stroke-width="2.2" marker-end="url(#arrIndigo)"/>
+  <rect x="520" y="461" width="420" height="20" rx="6" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="730" y="475" text-anchor="middle" class="label-bold" fill="#4338CA">HTTP REST API Requests (/api/auth, /api/services, /api/orders)</text>
+
+  <!-- TIER 2 BANNER & LABEL -->
+  <rect x="40" y="496" width="136" height="190" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+  <text x="108" y="562" text-anchor="middle" class="tier-title" fill="#312E81">TIER 2</text>
+  <text x="108" y="582" text-anchor="middle" class="label-bold" fill="#312E81">Application</text>
+  <text x="108" y="600" text-anchor="middle" class="label-bold" fill="#312E81">(Logic Tier)</text>
+  <text x="108" y="626" text-anchor="middle" class="label-reg">Private Subnets</text>
+  <text x="108" y="642" text-anchor="middle" class="label-reg">Express.js API</text>
+
+  <!-- Internal ALB 2 -->
+  <rect x="400" y="496" width="660" height="46" rx="9" fill="#4338CA"/>
+  <text x="730" y="516" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">
+    Load Balancer 2: Internal Application Load Balancer (ALB Backend API — Multi-AZ)
+  </text>
+  <text x="730" y="533" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#E0E7FF">
+    Menyeimbangkan Beban Request API &amp; Failover Otomatis Antar-AZ via Health Check /api/health
+  </text>
+
+  <!-- Auto Scaling Group 2 Outline (Backend) -->
+  <rect x="206" y="566" width="1048" height="122" rx="10" fill="none" stroke="#4338CA" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="475" y="556" width="510" height="20" rx="4" fill="#FFFFFF"/>
+  <text x="730" y="570" text-anchor="middle" class="label-bold" fill="#3730A3">Auto Scaling Group 2 (Backend ASG: Min 2 — Max 8 | Scale-Out CPU &gt; 70% / Latency)</text>
+
+  <!-- Clean orthogonal arrows LB 2 -> Backend EC2s -->
+  <path d="M 550 542 L 550 554 L 452 554 L 452 596" fill="none" stroke="#4338CA" stroke-width="2.2" marker-end="url(#arrIndigo)"/>
+  <path d="M 910 542 L 910 554 L 1007 554 L 1007 596" fill="none" stroke="#4338CA" stroke-width="2.2" marker-end="url(#arrIndigo)"/>
+
+  <!-- Backend EC2 AZ-a -->
+  <rect x="235" y="600" width="435" height="76" rx="8" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.5"/>
+  <text x="452" y="621" text-anchor="middle" class="label-bold" fill="#312E81">Backend EC2 #1 (Private Subnet 10.0.11.0/24)</text>
+  <text x="452" y="640" text-anchor="middle" class="label-reg">Ubuntu Linux + Express.js API (:3001) + server_check.sh</text>
+  <text x="452" y="658" text-anchor="middle" class="label-reg">CRUD Auth, User, ServiceItem, Order | Root EBS 8 GB</text>
+
+  <!-- Backend EC2 AZ-b -->
+  <rect x="790" y="600" width="435" height="76" rx="8" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.5"/>
+  <text x="1007" y="621" text-anchor="middle" class="label-bold" fill="#312E81">Backend EC2 #2 (Private Subnet 10.0.12.0/24)</text>
+  <text x="1007" y="640" text-anchor="middle" class="label-reg">Ubuntu Linux + Express.js API (:3001) + server_check.sh</text>
+  <text x="1007" y="658" text-anchor="middle" class="label-reg">CRUD Auth, User, ServiceItem, Order | Root EBS 8 GB</text>
+
+  <!-- TIER 3 BANNER & LABEL -->
+  <rect x="40" y="698" width="136" height="86" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="108" y="726" text-anchor="middle" class="tier-title" fill="#92400E">TIER 3</text>
+  <text x="108" y="744" text-anchor="middle" class="label-bold" fill="#92400E">Data Layer</text>
+  <text x="108" y="762" text-anchor="middle" class="label-reg">In-Memory JSON</text>
+  <text x="108" y="776" text-anchor="middle" class="label-reg">(No Added Storage)</text>
+
+  <!-- Arrows Tier 2 -> Tier 3 -->
+  <line x1="452" y1="676" x2="452" y2="700" stroke="#047857" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <line x1="1007" y1="676" x2="1007" y2="700" stroke="#047857" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <!-- Tier 3 Data Layer Nodes (No extra storage) -->
+  <rect x="235" y="704" width="435" height="78" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="452" y="724" text-anchor="middle" class="label-bold" fill="#92400E">Data Layer (AZ-a): Hardcoded JSON &amp; In-Memory Store</text>
+  <text x="452" y="742" text-anchor="middle" class="label-reg">Entitas: User, ServiceItem, Order (seedData.json → Array/Object)</text>
+  <text x="452" y="760" text-anchor="middle" class="label-reg" fill="#B45309">Tanpa DB Eksternal &amp; Tanpa Penambahan EBS/S3 Storage</text>
+
+  <rect x="790" y="704" width="435" height="78" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="1007" y="724" text-anchor="middle" class="label-bold" fill="#92400E">Data Layer (AZ-b): Hardcoded JSON &amp; In-Memory Store</text>
+  <text x="1007" y="742" text-anchor="middle" class="label-reg">Entitas: User, ServiceItem, Order (seedData.json → Array/Object)</text>
+  <text x="1007" y="760" text-anchor="middle" class="label-reg" fill="#B45309">Tanpa DB Eksternal &amp; Tanpa Penambahan EBS/S3 Storage</text>
+
+  <!-- Concept Resolution Strip at Bottom -->
+  <rect x="20" y="824" width="1280" height="98" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="40" y="849" class="box-title" fill="#0F172A">Penyelesaian 3 Masalah Soal No. 4 melalui 5 Konsep Arsitektur:</text>
+
+  <rect x="40" y="862" width="236" height="46" rx="7" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="158" y="881" text-anchor="middle" class="label-bold" fill="#1D4ED8">Load Balancer</text>
+  <text x="158" y="898" text-anchor="middle" class="label-reg">Cegah overload &amp; health check</text>
+
+  <rect x="291" y="862" width="236" height="46" rx="7" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="409" y="881" text-anchor="middle" class="label-bold" fill="#047857">Availability Zones</text>
+  <text x="409" y="898" text-anchor="middle" class="label-reg">Isolasi gangguan 1 AZ (Multi-AZ)</text>
+
+  <rect x="542" y="862" width="236" height="46" rx="7" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="660" y="881" text-anchor="middle" class="label-bold" fill="#4338CA">Auto Scaling Groups</text>
+  <text x="660" y="898" text-anchor="middle" class="label-reg">Scale-out/in otomatis saat trafik naik</text>
+
+  <rect x="793" y="862" width="236" height="46" rx="7" fill="#FEF3C7" stroke="#FDE68A"/>
+  <text x="911" y="881" text-anchor="middle" class="label-bold" fill="#B45309">Redundancy</text>
+  <text x="911" y="898" text-anchor="middle" class="label-reg">Hilangkan SPOF (min 2 node aktif)</text>
+
+  <rect x="1044" y="862" width="236" height="46" rx="7" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="1162" y="881" text-anchor="middle" class="label-bold" fill="#0F172A">Low Latency</text>
+  <text x="1162" y="898" text-anchor="middle" class="label-reg">Region terdekat &amp; beban terdistribusi</text>
+</svg>
