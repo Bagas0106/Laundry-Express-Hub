@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Laundry Express Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    h1 { font-family: 'Poppins', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col justify-center items-center px-4 py-12 antialiased">
+  <div class="w-full max-w-[380px]">
+    <div class="mb-6 text-center">
+      <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A] tracking-tight">
+        <span class="w-6 h-6 rounded-md bg-[#2563EB] text-white inline-flex items-center justify-center text-xs font-bold">L</span>
+        Laundry Express Hub
+      </a>
+    </div>
+
+    <div class="bg-white border border-[#E2E8F0] rounded-lg p-7">
+      <h1 class="text-xl font-bold text-[#0F172A] tracking-tight">Daftar Akun Baru</h1>
+      <p class="text-xs text-[#64748B] mt-1">
+        Lengkapi data diri untuk mulai memesan layanan laundry.
+      </p>
+
+      <div id="feedback" class="hidden mt-4 text-xs rounded-md px-3 py-2.5 border"></div>
+
+      <form id="register-form" class="mt-5 space-y-3">
+        <div>
+          <label for="nama" class="block text-xs font-medium text-[#1E293B] mb-1">Nama Lengkap</label>
+          <input id="nama" type="text" required placeholder="Restu Bagas" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]" />
+        </div>
+        <div>
+          <label for="email" class="block text-xs font-medium text-[#1E293B] mb-1">Email</label>
+          <input id="email" type="email" required placeholder="restu@example.com" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]" />
+        </div>
+        <div>
+          <label for="no_hp" class="block text-xs font-medium text-[#1E293B] mb-1">Nomor Handphone</label>
+          <input id="no_hp" type="tel" required placeholder="081234567890" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]" />
+        </div>
+        <div>
+          <label for="alamat" class="block text-xs font-medium text-[#1E293B] mb-1">Alamat Lengkap</label>
+          <input id="alamat" type="text" required placeholder="Jl. Telekomunikasi No. 1, Bandung" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]" />
+        </div>
+        <div>
+          <label for="password" class="block text-xs font-medium text-[#1E293B] mb-1">Password</label>
+          <input id="password" type="password" required placeholder="••••••••" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]" />
+        </div>
+
+        <button type="submit" class="w-full h-9 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-medium rounded-md transition cursor-pointer mt-1">
+          Daftar Akun
+        </button>
+
+        <a href="login.html" class="flex items-center justify-center w-full h-9 bg-white hover:bg-[#F8FAFC] text-[#1E293B] text-sm font-medium rounded-md border border-[#E2E8F0] transition">
+          Sudah Punya Akun? Login
+        </a>
+      </form>
+    </div>
+
+    <p class="mt-4 text-center text-xs text-[#64748B]">
+      <a href="index.html" class="hover:text-[#0F172A] transition">&larr; Kembali ke beranda</a>
+    </p>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById("nama").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        no_hp: document.getElementById("no_hp").value.trim(),
+        alamat: document.getElementById("alamat").value.trim(),
+        password: document.getElementById("password").value,
+      };
+
+      const box = document.getElementById("feedback");
+      try {
+        const res = await apiRequest("/auth/register", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          box.textContent = res.data?.message || "Registrasi belum tersedia.";
+          box.className = "mt-4 text-xs rounded-md px-3 py-2.5 border bg-red-50 border-red-200 text-[#DC2626]";
+          return;
+        }
+
+        window.location.href = "login.html";
+      } catch (_) {
+        box.textContent = "Tidak dapat terhubung ke server.";
+        box.className = "mt-4 text-xs rounded-md px-3 py-2.5 border bg-red-50 border-red-200 text-[#DC2626]";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laundry Express Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    h1, h2, h3 { font-family: 'Poppins', 'Inter', sans-serif; }
+    .tabular { font-family: 'Roboto', 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#1E293B] min-h-screen flex flex-col antialiased">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-[#E2E8F0] sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-md bg-[#2563EB] text-white inline-flex items-center justify-center text-xs font-bold">L</span>
+          <span class="font-semibold text-[#0F172A] text-sm tracking-tight">Laundry Express Hub</span>
+        </a>
+
+        <!-- Navigasi Utama (Vercel-style tabs) -->
+        <nav class="hidden md:flex items-center gap-1 text-sm">
+          <button type="button" data-tab="order" onclick="switchTab('order')" class="nav-tab px-3 py-1.5 rounded-md font-medium transition cursor-pointer">
+            Order
+          </button>
+          <button type="button" data-tab="orders" onclick="switchTab('orders')" class="nav-tab px-3 py-1.5 rounded-md font-medium transition cursor-pointer">
+            Daftar Pesanan
+          </button>
+          <button type="button" data-tab="services" onclick="switchTab('services')" class="nav-tab px-3 py-1.5 rounded-md font-medium transition cursor-pointer">
+            Katalog Layanan
+          </button>
+        </nav>
+      </div>
+
+      <div id="auth-nav" class="flex items-center gap-2.5 text-sm"></div>
+    </div>
+
+    <!-- Mobile Tabs -->
+    <div class="md:hidden border-t border-[#E2E8F0] px-4 py-2 flex items-center gap-1 text-xs">
+      <button type="button" data-tab="order" onclick="switchTab('order')" class="nav-tab px-3 py-1.5 rounded-md font-medium cursor-pointer">Order</button>
+      <button type="button" data-tab="orders" onclick="switchTab('orders')" class="nav-tab px-3 py-1.5 rounded-md font-medium cursor-pointer">Daftar Pesanan</button>
+      <button type="button" data-tab="services" onclick="switchTab('services')" class="nav-tab px-3 py-1.5 rounded-md font-medium cursor-pointer">Katalog Layanan</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 flex-1">
+    <div id="alert-box" class="hidden rounded-md px-3.5 py-2.5 text-xs border"></div>
+
+    <!-- TAB: ORDER -->
+    <div id="view-order" class="space-y-6">
+      <!-- Ringkasan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white border border-[#E2E8F0] rounded-lg p-5">
+          <p class="text-xs font-medium text-[#64748B]">Total Pesanan</p>
+          <p id="summary-total" class="text-2xl font-bold text-[#0F172A] mt-1 tabular">Rp0</p>
+        </div>
+        <div class="bg-white border border-[#E2E8F0] rounded-lg p-5">
+          <p class="text-xs font-medium text-[#64748B]">Status Pembayaran</p>
+          <div class="flex items-center gap-2.5 mt-1 text-lg font-bold tabular">
+            <span id="summary-unpaid" class="text-[#DC2626]">0 UNPAID</span>
+            <span class="text-[#E2E8F0] font-normal">/</span>
+            <span id="summary-paid" class="text-emerald-600">0 PAID</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Buat Pesanan -->
+      <section class="bg-white border border-[#E2E8F0] rounded-lg p-6 space-y-5">
+        <h2 class="text-base font-semibold text-[#0F172A] tracking-tight">Buat Pesanan Baru</h2>
+
+        <div>
+          <label class="block text-xs font-medium text-[#64748B] mb-2">Layanan</label>
+          <div id="service-cards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="customer-name" class="block text-xs font-medium text-[#1E293B] mb-1">Nama Customer</label>
+            <input
+              id="customer-name"
+              type="text"
+              placeholder="Nama pelanggan"
+              class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]"
+            />
+          </div>
+          <div>
+            <label for="order-qty" class="block text-xs font-medium text-[#1E293B] mb-1">
+              Jumlah (<span id="selected-unit">kg</span>)
+            </label>
+            <input
+              id="order-qty"
+              type="number"
+              min="1"
+              value="1"
+              class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#64748B] mb-2">Metode Pengambilan</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-2.5 p-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer hover:border-[#2563EB]">
+              <input type="radio" name="pickup_method" value="PICKUP" checked class="mt-0.5 accent-[#2563EB]" />
+              <div class="text-xs">
+                <p class="font-medium text-[#0F172A]">Pickup Service <span class="text-[#2563EB] ml-1">+Rp3.000</span></p>
+                <p class="text-[#64748B] mt-0.5">Pesanan diambil dari alamat Anda</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer hover:border-[#2563EB]">
+              <input type="radio" name="pickup_method" value="SELF" class="mt-0.5 accent-[#2563EB]" />
+              <div class="text-xs">
+                <p class="font-medium text-[#0F172A]">Self Service <span class="text-[#2563EB] ml-1">Free</span></p>
+                <p class="text-[#64748B] mt-0.5">Antar langsung ke gerai laundry</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pickup-address" class="block text-xs font-medium text-[#1E293B] mb-1">Alamat Pickup</label>
+            <input
+              id="pickup-address"
+              type="text"
+              placeholder="Jl. Telekomunikasi No. 1, Bandung"
+              class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]"
+            />
+          </div>
+          <div>
+            <label for="reminder-email" class="block text-xs font-medium text-[#1E293B] mb-1">Email</label>
+            <input
+              id="reminder-email"
+              type="email"
+              placeholder="example@gmail.com"
+              class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]"
+            />
+          </div>
+        </div>
+
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-4 py-3 flex flex-wrap items-center justify-between gap-4 text-sm tabular">
+          <div class="space-y-0.5 text-xs text-[#64748B]">
+            <p id="calc-desc">Subtotal</p>
+            <p>Subtotal: <span id="calc-subtotal" class="text-[#0F172A] font-medium">Rp0</span> &bull; Pickup: <span id="calc-pickup" class="text-[#0F172A] font-medium">Rp3.000</span></p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <p class="text-[11px] text-[#64748B]">Total</p>
+              <p id="calc-total" class="text-base font-bold text-[#2563EB]">Rp3.000</p>
+            </div>
+            <button
+              type="button"
+              onclick="buatPesanan()"
+              class="h-9 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-medium px-4 rounded-md transition cursor-pointer"
+            >
+              Buat Pesanan
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: DAFTAR PESANAN -->
+    <div id="view-orders" class="space-y-4">
+      <section class="bg-white border border-[#E2E8F0] rounded-lg p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-semibold text-[#0F172A] tracking-tight">Daftar Pesanan</h2>
+          <div class="flex items-center gap-2">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Cari ID / customer..."
+              class="h-8 w-44 sm:w-56 bg-white border border-[#E2E8F0] rounded-md px-2.5 text-xs focus:outline-none focus:border-[#2563EB]"
+            />
+            <select id="status-filter" class="h-8 bg-white border border-[#E2E8F0] rounded-md px-2.5 text-xs focus:outline-none focus:border-[#2563EB]">
+              <option value="">Semua</option>
+              <option value="UNPAID">UNPAID</option>
+              <option value="PAID">PAID</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-[#E2E8F0] text-[#64748B] text-xs font-medium">
+                <th class="py-2.5 pr-3">ID</th>
+                <th class="py-2.5 pr-3">Customer</th>
+                <th class="py-2.5 pr-3">Layanan</th>
+                <th class="py-2.5 pr-3">Total</th>
+                <th class="py-2.5 pr-3">Status</th>
+                <th class="py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="order-list" class="tabular"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: KATALOG LAYANAN -->
+    <div id="view-services" class="hidden space-y-4">
+      <section class="bg-white border border-[#E2E8F0] rounded-lg p-6 space-y-5">
+        <h2 class="text-base font-semibold text-[#0F172A] tracking-tight">Katalog Layanan</h2>
+
+        <form id="service-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
+          <div>
+            <label class="block text-xs font-medium text-[#1E293B] mb-1">Nama Layanan</label>
+            <input id="srv-name" type="text" required placeholder="Cuci Hemat" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#1E293B] mb-1">Harga</label>
+            <input id="srv-price" type="number" min="500" required placeholder="7000" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-3 text-sm focus:outline-none focus:border-[#2563EB]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#1E293B] mb-1">Satuan</label>
+            <select id="srv-unit" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-2.5 text-sm focus:outline-none focus:border-[#2563EB]">
+              <option value="kg">kg</option>
+              <option value="pcs">pcs</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#1E293B] mb-1">Kategori</label>
+            <select id="srv-category" class="w-full h-9 bg-white border border-[#E2E8F0] rounded-md px-2.5 text-sm focus:outline-none focus:border-[#2563EB]">
+              <option value="Reguler">Reguler</option>
+              <option value="Express">Express</option>
+              <option value="Dry Clean">Dry Clean</option>
+            </select>
+          </div>
+          <button type="submit" class="h-9 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-medium px-4 rounded-md transition cursor-pointer">
+            Simpan Layanan
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-[#E2E8F0] text-[#64748B] text-xs font-medium">
+                <th class="py-2.5 pr-3">Layanan</th>
+                <th class="py-2.5 pr-3">Harga</th>
+                <th class="py-2.5 pr-3">Satuan</th>
+                <th class="py-2.5 pr-3">Kategori</th>
+                <th class="py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="service-table-body" class="tabular"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Detail Pesanan -->
+  <div id="detail-modal" class="hidden fixed inset-0 bg-slate-900/40 z-30 flex items-center justify-center p-4" onclick="if (event.target === this) closeModal()">
+    <div class="bg-white rounded-lg border border-[#E2E8F0] max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+        <h3 class="text-sm font-semibold text-[#0F172A]">Detail Pesanan</h3>
+        <button type="button" onclick="closeModal()" class="text-xs text-[#64748B] hover:text-[#0F172A] cursor-pointer">Tutup</button>
+      </div>
+      <div id="detail-modal-body" class="space-y-2 text-sm tabular"></div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let servicesCache = [];
+    let selectedServiceId = null;
+
+    function switchTab(tab) {
+      const views = {
+        order: ["view-order", "view-orders"],
+        orders: ["view-orders"],
+        services: ["view-services"],
+      };
+      ["view-order", "view-orders", "view-services"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", !(views[tab] || []).includes(id));
+      });
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "nav-tab px-3 py-1.5 rounded-md font-medium transition cursor-pointer bg-[#F1F5F9] text-[#0F172A]"
+          : "nav-tab px-3 py-1.5 rounded-md font-medium transition cursor-pointer text-[#64748B] hover:text-[#0F172A]";
+      });
+    }
+
+    function showAlert(message, type = "info") {
+      const box = document.getElementById("alert-box");
+      const styles = {
+        success: "rounded-md px-3.5 py-2.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-700",
+        error: "rounded-md px-3.5 py-2.5 text-xs border bg-red-50 border-red-200 text-[#DC2626]",
+        info: "rounded-md px-3.5 py-2.5 text-xs border bg-[#F1F5F9] border-[#E2E8F0] text-[#1E293B]",
+      };
+      box.textContent = message;
+      box.className = styles[type] || styles.info;
+    }
+
+    function renderAuthNav() {
+      const user = getSessionUser();
+      const nav = document.getElementById("auth-nav");
+      if (user) {
+        nav.innerHTML = `
+          <span class="text-xs text-[#64748B] hidden sm:inline">
+            <strong class="text-[#0F172A] font-medium">${escapeHtml(user.nama)}</strong>
+          </span>
+          <button type="button" onclick="handleLogout()" class="h-8 px-3 rounded-md border border-[#E2E8F0] text-xs font-medium text-[#DC2626] hover:bg-red-50 cursor-pointer">
+            Logout
+          </button>
+        `;
+        const custInput = document.getElementById("customer-name");
+        const addrInput = document.getElementById("pickup-address");
+        const emailInput = document.getElementById("reminder-email");
+        if (!custInput.value) custInput.value = user.nama;
+        if (!addrInput.value && user.alamat) addrInput.value = user.alamat;
+        if (!emailInput.value && user.email) emailInput.value = user.email;
+      } else {
+        nav.innerHTML = `
+          <a href="login.html" class="h-8 px-3 rounded-md bg-[#2563EB] text-white text-xs font-medium inline-flex items-center hover:bg-blue-700">Login</a>
+          <a href="register.html" class="h-8 px-3 rounded-md border border-[#E2E8F0] text-[#1E293B] text-xs font-medium inline-flex items-center hover:bg-[#F8FAFC]">Register</a>
+        `;
+      }
+    }
+
+    function handleLogout() {
+      logoutUser();
+      renderAuthNav();
+      showAlert("Berhasil keluar.", "info");
+    }
+
+    function getSelectedService() {
+      return servicesCache.find((s) => s.service_id === selectedServiceId) || servicesCache[0] || null;
+    }
+
+    function updateOrderSummary() {
+      const service = getSelectedService();
+      const qty = Math.max(1, parseInt(document.getElementById("order-qty").value || "1", 10));
+      const pickupRadio = document.querySelector('input[name="pickup_method"]:checked');
+      const pickupFee = pickupRadio && pickupRadio.value === "PICKUP" ? 3000 : 0;
+
+      if (!service) return;
+      document.getElementById("selected-unit").textContent = service.satuan;
+      const subtotal = service.harga_per_unit * qty;
+      const total = subtotal + pickupFee;
+
+      document.getElementById("calc-desc").textContent = `${service.nama_layanan} (${qty} ${service.satuan} x ${formatRupiah(service.harga_per_unit)})`;
+      document.getElementById("calc-subtotal").textContent = formatRupiah(subtotal);
+      document.getElementById("calc-pickup").textContent = pickupFee > 0 ? formatRupiah(pickupFee) : "Free";
+      document.getElementById("calc-total").textContent = formatRupiah(total);
+    }
+
+    function selectService(serviceId) {
+      selectedServiceId = serviceId;
+      renderServiceCards();
+      updateOrderSummary();
+    }
+
+    function renderServiceCards() {
+      const container = document.getElementById("service-cards");
+      if (servicesCache.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-[#64748B]">Memuat daftar layanan...</p>`;
+        return;
+      }
+      container.innerHTML = servicesCache.map((s) => {
+        const active = s.service_id === selectedServiceId;
+        const borderClass = active
+          ? "border-[#2563EB] bg-blue-50/50"
+          : "border-[#E2E8F0] bg-white hover:border-[#64748B]";
+        const sid = escapeHtml(s.service_id);
+        return `
+          <button type="button" onclick="selectService('${sid}')" class="text-left p-3 rounded-md border transition cursor-pointer ${borderClass}">
+            <p class="text-xs font-semibold text-[#0F172A]">${escapeHtml(s.nama_layanan)}</p>
+            <p class="text-xs text-[#2563EB] mt-1 tabular">${formatRupiah(s.harga_per_unit)}/${escapeHtml(s.satuan)}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderServiceTable() {
+      const tbody = document.getElementById("service-table-body");
+      tbody.innerHTML = servicesCache.map((s) => {
+        const sid = escapeHtml(s.service_id);
+        return `
+          <tr class="border-b border-[#F1F5F9]">
+            <td class="py-2.5 pr-3 font-medium text-[#0F172A]">${escapeHtml(s.nama_layanan)}</td>
+            <td class="py-2.5 pr-3 text-[#2563EB] font-medium">${formatRupiah(s.harga_per_unit)}</td>
+            <td class="py-2.5 pr-3 text-[#64748B]">${escapeHtml(s.satuan)}</td>
+            <td class="py-2.5 pr-3 text-[#64748B]">${escapeHtml(s.kategori)}</td>
+            <td class="py-2.5 text-right space-x-1.5">
+              <button type="button" onclick="handleTodoService('PUT', '${sid}')" class="px-2.5 py-1 text-xs rounded-md border border-[#E2E8F0] text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer">Edit</button>
+              <button type="button" onclick="handleTodoService('DELETE', '${sid}')" class="px-2.5 py-1 text-xs rounded-md border border-red-200 text-[#DC2626] hover:bg-red-50 cursor-pointer">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadServices() {
+      try {
+        const res = await apiRequest("/services");
+        if (!res.ok) return;
+        servicesCache = res.data;
+        if (!selectedServiceId && servicesCache.length > 0) {
+          selectedServiceId = servicesCache[0].service_id;
+        }
+        renderServiceCards();
+        renderServiceTable();
+        updateOrderSummary();
+      } catch (_) {
+        document.getElementById("service-cards").innerHTML =
+          `<p class="col-span-full text-xs text-[#64748B]">Jalankan server back-end untuk memuat layanan.</p>`;
+      }
+    }
+
+    async function loadOrders() {
+      const q = document.getElementById("search-input").value.trim();
+      const status = document.getElementById("status-filter").value;
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (status) params.set("status", status);
+      const queryStr = params.toString() ? `?${params.toString()}` : "";
+
+      try {
+        const res = await apiRequest(`/orders${queryStr}`);
+        if (!res.ok) return;
+
+        const orders = res.data;
+        const totalValue = orders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+        const unpaidCount = orders.filter((o) => o.status_pembayaran === "UNPAID").length;
+        const paidCount = orders.filter((o) => o.status_pembayaran === "PAID").length;
+
+        document.getElementById("summary-total").textContent = formatRupiah(totalValue);
+        document.getElementById("summary-unpaid").textContent = `${unpaidCount} UNPAID`;
+        document.getElementById("summary-paid").textContent = `${paidCount} PAID`;
+
+        const tbody = document.getElementById("order-list");
+        if (orders.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-[#64748B]">Belum ada pesanan.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = orders.map((o) => {
+          const payColor = o.status_pembayaran === "PAID"
+            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+            : "bg-red-50 text-[#DC2626] border-red-200";
+          const oid = escapeHtml(o.order_id);
+          return `
+            <tr class="border-b border-[#F1F5F9]">
+              <td class="py-2.5 pr-3 font-medium text-[#0F172A]">${oid}</td>
+              <td class="py-2.5 pr-3">${escapeHtml(o.customer)}</td>
+              <td class="py-2.5 pr-3">${escapeHtml(o.nama_layanan)} (${escapeHtml(o.jumlah)} ${escapeHtml(o.satuan)})</td>
+              <td class="py-2.5 pr-3 font-medium text-[#0F172A]">${formatRupiah(o.total)}</td>
+              <td class="py-2.5 pr-3">
+                <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded border ${payColor}">
+                  ${escapeHtml(o.status_pembayaran)}
+                </span>
+              </td>
+              <td class="py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                <button type="button" onclick="openDetail('${oid}')" class="px-2.5 py-1 text-xs rounded-md border border-[#E2E8F0] text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer">Detail</button>
+                <button type="button" onclick="handleTodoOrderStatus('${oid}')" class="px-2.5 py-1 text-xs rounded-md bg-[#2563EB] text-white hover:bg-blue-700 cursor-pointer">Ubah Status</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (_) {}
+    }
+
+    async function buatPesanan() {
+      const service = getSelectedService();
+      if (!service) {
+        showAlert("Layanan belum tersedia. Pastikan server back-end berjalan.", "error");
+        return;
+      }
+
+      const user = getSessionUser();
+      const pickupRadio = document.querySelector('input[name="pickup_method"]:checked');
+      const payload = {
+        user_id: user ? user.user_id : null,
+        customer: document.getElementById("customer-name").value.trim() || "user",
+        service_id: service.service_id,
+        jumlah: parseInt(document.getElementById("order-qty").value || "1", 10),
+        metode_pengambilan: pickupRadio ? pickupRadio.value : "PICKUP",
+        alamat_pickup: document.getElementById("pickup-address").value.trim(),
+        email_pengingat: document.getElementById("reminder-email").value.trim(),
+      };
+
+      try {
+        const res = await apiRequest("/orders", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          showAlert(res.data?.message || "Gagal membuat pesanan.", "error");
+          return;
+        }
+        showAlert(`Pesanan ${res.data.order.order_id} berhasil dibuat.`, "success");
+        await loadOrders();
+      } catch (_) {
+        showAlert("Tidak dapat terhubung ke server.", "error");
+      }
+    }
+
+    async function openDetail(orderId) {
+      try {
+        const res = await apiRequest(`/orders/${orderId}`);
+        if (!res.ok) {
+          showAlert(res.data?.message || "Pesanan tidak ditemukan.", "error");
+          return;
+        }
+        const o = res.data;
+        document.getElementById("detail-modal-body").innerHTML = `
+          <div class="flex justify-between"><span class="text-[#64748B]">ID Pesanan</span><strong>${escapeHtml(o.order_id)}</strong></div>
+          <div class="flex justify-between"><span class="text-[#64748B]">Customer</span><span>${escapeHtml(o.customer)}</span></div>
+          <div class="flex justify-between"><span class="text-[#64748B]">Layanan</span><span>${escapeHtml(o.nama_layanan)} (${escapeHtml(o.jumlah)} ${escapeHtml(o.satuan)})</span></div>
+          <div class="flex justify-between"><span class="text-[#64748B]">Metode</span><span>${escapeHtml(o.metode_pengambilan)} (${formatRupiah(o.biaya_pickup)})</span></div>
+          <div class="flex justify-between"><span class="text-[#64748B]">Alamat</span><span class="text-right max-w-[60%]">${escapeHtml(o.alamat_pickup || "-")}</span></div>
+          <div class="flex justify-between"><span class="text-[#64748B]">Status</span><span>${escapeHtml(o.status_pesanan)} / ${escapeHtml(o.status_pembayaran)}</span></div>
+          <div class="border-t border-[#E2E8F0] pt-2.5 flex justify-between font-semibold"><span>Total</span><span class="text-[#2563EB]">${formatRupiah(o.total)}</span></div>
+        `;
+        document.getElementById("detail-modal").classList.remove("hidden");
+      } catch (_) {
+        showAlert("Tidak dapat terhubung ke server.", "error");
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("detail-modal").classList.add("hidden");
+    }
+
+    async function handleTodoService(method, serviceId) {
+      try {
+        const res = await apiRequest(`/services/${serviceId}`, { method });
+        showAlert(res.data?.message || "Fitur belum tersedia.", "info");
+      } catch (_) {
+        showAlert("Tidak dapat terhubung ke server.", "error");
+      }
+    }
+
+    async function handleTodoOrderStatus(orderId) {
+      try {
+        const res = await apiRequest(`/orders/${orderId}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status_pembayaran: "PAID" }),
+        });
+        showAlert(res.data?.message || "Fitur belum tersedia.", "info");
+      } catch (_) {
+        showAlert("Tidak dapat terhubung ke server.", "error");
+      }
+    }
+
+    document.getElementById("service-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        nama_layanan: document.getElementById("srv-name").value.trim(),
+        harga_per_unit: parseInt(document.getElementById("srv-price").value, 10),
+        satuan: document.getElementById("srv-unit").value,
+        kategori: document.getElementById("srv-category").value,
+      };
+      try {
+        const res = await apiRequest("/services", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          showAlert(res.data?.message || "Gagal menambah layanan.", "error");
+          return;
+        }
+        e.target.reset();
+        showAlert(`Layanan "${res.data.service.nama_layanan}" berhasil ditambahkan.`, "success");
+        await loadServices();
+      } catch (_) {
+        showAlert("Tidak dapat terhubung ke server.", "error");
+      }
+    });
+
+    document.getElementById("order-qty").addEventListener("input", updateOrderSummary);
+    document.querySelectorAll('input[name="pickup_method"]').forEach((el) => {
+      el.addEventListener("change", updateOrderSummary);
+    });
+    document.getElementById("search-input").addEventListener("input", loadOrders);
+    document.getElementById("status-filter").addEventListener("change", loadOrders);
+
+    async function init() {
+      switchTab("order");
+      renderAuthNav();
+      await loadServices();
+      await loadOrders();
+    }
+
+    init();
+  </script>
+</body>
+</html>
