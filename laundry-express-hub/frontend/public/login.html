@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Laundry Express Hub</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <h1 class="auth-title">Login</h1>
+      <p class="auth-subtitle">
+        Masuk sekarang buat pesan layanan laundry kilat tanpa ribet.
+        Waktumu terlalu berharga untuk mencuci baju.
+      </p>
+
+      <div id="loginAlert" class="alert alert-error"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            placeholder="example@gmail.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            class="form-control"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Login</button>
+          <a href="/register.html" class="btn btn-outline btn-block">Register</a>
+        </div>
+      </form>
+
+      <div class="demo-box">
+        <div><strong>Akun Uji Coba (In-Memory JSON):</strong></div>
+        <div>Admin: <code>admin@laundryexpress.id</code> / <code>admin123</code></div>
+        <div>Pelanggan: <code>user@example.com</code> / <code>user123</code></div>
+        <div class="demo-links">
+          <button type="button" class="btn btn-outline-dark btn-sm" id="fillUserBtn">Isi Pelanggan</button>
+          <button type="button" class="btn btn-outline-dark btn-sm" id="fillAdminBtn">Isi Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>
